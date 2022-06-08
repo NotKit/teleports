@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 0.15.1
+### Bugfix
+- Replies to messages were sent as normal messages
+
 ## 0.15
 ### Added
 - Online indicator included in the user´s avatar (p2p chats only)
