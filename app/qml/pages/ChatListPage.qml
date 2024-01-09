@@ -141,15 +141,41 @@ Page {
         MenuPanelItem {
             id: nightModeMenuItem
             iconName: "night-mode"
-            label: i18n.tr("Night mode")
-            UITK.Switch {
-                id: theme_switch
-                anchors.verticalCenter: parent.verticalCenter
+            RowLayout {
                 anchors.right: parent.right
-                checked: Telegram.settingsStore.theme === Suru.Dark
-                onCheckedChanged: AppActions.settings.setTheme(checked ? Suru.Dark : Suru.Light)
+                anchors.rightMargin: units.gu(2)
+                anchors.left: parent.left
+                anchors.leftMargin: units.gu(5)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: units.gu(1)
+                Button {
+                    text: i18n.tr("System")
+                    highlighted: Telegram.settingsStore.uitkTheme == ""
+                    Layout.maximumWidth: units.gu(10)
+                    onClicked: {
+                        AppActions.settings.setTheme(Suru.System)
+                        mainMenuPanel.close()
+                    }
+                }
+                Button {
+                    text: i18n.tr("Dark")
+                    highlighted: Telegram.settingsStore.uitkTheme == "Lomiri.Components.Themes.SuruDark"
+                    Layout.maximumWidth: units.gu(10)
+                    onClicked: {
+                        AppActions.settings.setTheme(Suru.Dark)
+                        mainMenuPanel.close()
+                    }
+                }
+                Button {
+                    text: i18n.tr("Light")
+                    highlighted: Telegram.settingsStore.uitkTheme == "Lomiri.Components.Themes.Ambiance"
+                    Layout.maximumWidth: units.gu(10)
+                    onClicked: {
+                        AppActions.settings.setTheme(Suru.Light)
+                        mainMenuPanel.close()
+                    }
+                }
             }
-            onTriggered: AppActions.settings.setTheme(theme_switch.checked ? Suru.Light : Suru.Dark)
         }
         MenuPanelItem {
             iconName: "help"
@@ -243,6 +269,11 @@ Page {
                                 iconName: "info"
                                 text: i18n.tr("Info")
                                 onTriggered: chat.isPrivate ? AppActions.user.showUserInfo(chat.chatType.user, chat) : AppActions.chat.viewGroupInfo(chat)
+                            },
+                            UITK.Action {
+                                iconName: chat.isPinned ? "unpinned" : "pinned"
+                                text: i18n.tr("Un/pin")
+                                onTriggered: chat.isPinned ? AppActions.chat.unpinChat(chat.id) : AppActions.chat.pinChat(chat.id)
                             }
                         ]
                     }
@@ -452,7 +483,7 @@ Page {
                                         topMargin: units.gu(0.5)
                                     }
 
-                                    visible: chat.position.isPinned
+                                    visible: chat.isPinned
                                     source: "qrc:/qml/icons/attach.svg"
                                     color: Suru.foregroundColor
                                     Suru.textStyle: Suru.TertiaryText

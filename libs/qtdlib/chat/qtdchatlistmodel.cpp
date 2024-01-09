@@ -1,5 +1,7 @@
 #include "qtdchatlistmodel.h"
 #include <QScopedPointer>
+#include <QList>
+#include <QVariant>
 #include "client/qtdclient.h"
 #include "chat/requests/qtdloadchatsrequest.h"
 #include "chat/requests/qtdcreatenewsecretchatrequest.h"
@@ -16,10 +18,12 @@
 #include "chat/requests/qtdsetchatmessagettlrequest.h"
 #include "messages/requests/qtdsendmessagerequest.h"
 #include "messages/requests/qtdopenmessagecontentrequest.h"
+#include "messages/requests/qtdsetpollanswerrequest.h"
 #include "messages/requests/content/qtdinputmessagetext.h"
 #include "common/qtdhelpers.h"
 
 #include "utils/await.h"
+#include "utils/i18n.h"
 #include "chat/qtdchattypefactory.h"
 #include "qtdsecretchat.h"
 
@@ -255,13 +259,7 @@ void QTdChatListModel::handleUpdateNewChat(const QJsonObject &data)
         tdchat->unmarshalJson(data);
         m_model->append(tdchat);
         connect(tdchat, &QTdChat::chatStatusChanged, this, &QTdChatListModel::chatStatusChanged);
-        // We also need to update the internal pinned chats list now
-        // otherwise any pinned chats will get removed when QTdChat::pinChat/unpinChat() is called
-        connect(tdchat, &QTdChat::pinChatAction, this, &QTdChatListModel::handlePinChatAction);
         connect(tdchat, &QTdChat::forwardingMessagesAction, this, &QTdChatListModel::handleForwardingMessagesAction);
-        if (tdchat->position()->isPinned()) {
-            m_pinnedChats << tdchat->id();
-        }
         emit chatCreated(tdchat->id());
     }
     emit contentsChanged();
@@ -278,6 +276,21 @@ void QTdChatListModel::handleUpdateChatPosition(const QJsonObject &data)
     QTdChat *tdchat = chatById(id);
     if (tdchat) {
         tdchat->updateChatPosition(data);
+        // We also need to update the internal pinned chats list now
+        // otherwise any pinned chats will get removed when togglePinChat() is called
+        auto position = data["position"].toObject();
+        if (!position.isEmpty() && position["list"].toObject()["@type"].toString() != "chatListFilter") {
+            long long order = position["order"].toVariant().toLongLong();
+            PinnedChat pinnedChat(id, order);
+            if (position["is_pinned"].toVariant().toBool()) {
+                if (!m_pinnedChats.contains(pinnedChat)) {
+                    m_pinnedChats.append(pinnedChat);
+                    std::sort(m_pinnedChats.begin(), m_pinnedChats.end());
+                }
+            } else {
+                m_pinnedChats.removeAll(pinnedChat);
+            }
+        }
         emit contentsChanged();
     }
 }
@@ -422,15 +435,24 @@ void QTdChatListModel::sendForwardMessage(const QStringList &forwardMessageIds,
     }
 }
 
-void QTdChatListModel::handlePinChatAction(const qint64 &chatId, const bool &pinned)
+void QTdChatListModel::togglePinChat(const qint64 &chatId, const bool &pinned)
 {
-    // Copy the internal list as we will wait for the updateChatIsPinned events
+    qlonglong maxPinnableChats = QTdClient::instance()->getOption("pinned_chat_count_max").toLongLong();
+    if (pinned && m_pinnedChats.size() == maxPinnableChats) {
+        emit showNotification(gettext("Maximum number of pinned chat exceeded"));
+        return;
+    }
+    // Copy the internal list as we will wait for the updateChatPosition events
     // to update m_pinnedChats. This prevents us from prematurely updating and
     // having to handle errors when updating the pinned chats list.
-    PinnedChats chats = m_pinnedChats;
-    if (pinned && !m_pinnedChats.contains(chatId)) {
-        chats << chatId;
-    } else if (!pinned && m_pinnedChats.contains(chatId)) {
+    QList<qint64> chats;
+    for (int i = 0; i < m_pinnedChats.size(); ++i) {
+        chats.append(m_pinnedChats.at(i).id());
+    }
+
+    if (pinned && !chats.contains(chatId)) {
+        chats.prepend(chatId);
+    } else if (!pinned && chats.contains(chatId)) {
         chats.removeAll(chatId);
     }
     QScopedPointer<QTdSetPinnedChatsRequest> req(new QTdSetPinnedChatsRequest);
@@ -581,5 +603,20 @@ void QTdChatListModel::sendSetTTL(const QString &chatId, const int &ttl)
     QScopedPointer<QTdSetChatMessageTtlRequest> req(new QTdSetChatMessageTtlRequest);
     req->setChatId(chatId.toLong());
     req->setTTL(ttl);
+    QTdClient::instance()->send(req.data());
+}
+
+/**
+ * @brief Set the answer (chosen option(s)) for a poll 
+ */
+void QTdChatListModel::setPollAnswer(const QString &chatId, const QString &messageId, const QVariantList &optionIds) {
+    QScopedPointer<QTdSetPollAnswerRequest> req(new QTdSetPollAnswerRequest);
+    QList<qint32> targetList;
+    foreach(QVariant v, optionIds) {
+        targetList << v.value<qint32>();
+    }
+    req->setChatId(chatId.toLong());
+    req->setMessageId(messageId.toLong());
+    req->setPollOptions(targetList);
     QTdClient::instance()->send(req.data());
 }

@@ -75,6 +75,15 @@ UITK.ListItem {
                 onTriggered: AppActions.chat.showStickerPack(message.content.sticker.setId)
             },
             UITK.Action {
+                //enabled only for public groups/channels, where everyone has got access
+                iconName: "stock_link"
+                text: i18n.tr("Copy link")
+                visible: message && chat.userName != null && chat.userName != ""
+                onTriggered: {
+                    AppActions.chat.requestMessageLink(chat.id, message.id)
+                }
+            },
+            UITK.Action {
                 iconName: "next"
                 text: i18n.tr("Forward")
                 visible: message.canBeForwarded
@@ -177,7 +186,6 @@ UITK.ListItem {
 
                 width: Math.min(maximumAvailableContentWidth,
                                 Math.max(mainContent.width,
-                                         senderLabel.contentWidth,
                                          message_status_comp.implicitWidth))
                 height: childrenRect.height
 
@@ -189,11 +197,14 @@ UITK.ListItem {
                     RowLayout {
                         id: topBar
                         anchors.fill: parent
-
+                        Layout.maximumWidth: maximumAvailableContentWidth
                         Label {
+                            Layout.fillWidth: true
                             id: senderLabel
                             text: message.sender ? message.sender.fullName : ""
                             font.bold: false
+                            elide: Text.ElideRight
+                            wrapMode: Text.NoWrap
                             color: message.sender ? message.sender.avatarColor : ""
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             Layout.leftMargin: mcMargins == 0 ? Suru.units.dp(5) : 0

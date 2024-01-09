@@ -12,8 +12,8 @@ Store {
     readonly property alias proxies: settings.proxies
     Qtlabs.Settings {
         id: s
-        property int theme: 0 // 0 = Suru.Light, 1 = Suru.Dark, 2 = Suru.System
-        property var uitkTheme: "Ubuntu.Components.Themes.Ambiance"
+        property int theme: 2 // 0 = Suru.Light, 1 = Suru.Dark, 2 = Suru.System
+        property var uitkTheme: "Ubuntu.Components.Themes.System"
         // Dialog shown for U1 account needed for push notifications
         property bool onceDialog: false
         property bool indicators: false
@@ -42,6 +42,9 @@ Store {
                     break;
                 case 1:
                     s.uitkTheme = "Ubuntu.Components.Themes.SuruDark";
+                    break;
+                case 2:
+                    s.uitkTheme = "";
                     break;
             }
         }
