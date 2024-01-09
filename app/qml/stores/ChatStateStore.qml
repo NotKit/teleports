@@ -59,6 +59,9 @@ Store {
             }
             uriHaveBeenProcessed = true
         }
+        onShowNotification: {
+            AppActions.view.showAutoCloseNotification(message)
+        }
     }
 
     /**
@@ -75,7 +78,7 @@ Store {
      * isn't ideal to actually be used right now.
      *
      * Filters can be applied to the model to only return
-     * chat's of a certian type. chatFilters accepts OR'd flags
+     * chat's of a certain type. chatFilters accepts OR'd flags
      *
      * e.g
      *    chatFilters: SortedChatList.PrivateChats | SortedChatList.SecretChats | SortedChatList.SuperGroups
@@ -93,7 +96,7 @@ Store {
      *
      */
     property alias messageList: messageList.model
-    property alias messageListController: messageList 
+    property alias messageListController: messageList
     property alias chat: chatList.currentChat
     property var nextChat
     MessageList {
@@ -551,6 +554,34 @@ Store {
         }
     }
 
+    Filter {
+        type: ChatKey.pinChat
+        onDispatched: {
+            chatList.togglePinChat(message.id, true);
+        }
+    }
+
+    Filter {
+        type: ChatKey.unpinChat
+        onDispatched: {
+            chatList.togglePinChat(message.id, false);
+        }
+    }
+
+    Filter {
+        type: ChatKey.setPollAnswer
+        onDispatched: {
+          chatList.setPollAnswer(message.chatId, message.messageId, message.optionIds);
+        }
+    }
+
+    Filter {
+        type: ChatKey.requestMessageLink
+        onDispatched: {
+            messageList.requestMessageLink(message.chatId, message.messageId);
+        }
+    }
+
     Timer {
         id: enableLoadTimer
         interval: 1000
@@ -563,7 +594,6 @@ Store {
         property bool canLoadMoreMessages: true
     }
 
-
     Connections {
         target: UITK.UriHandler
         onOpened: {
@@ -571,6 +601,7 @@ Store {
             processUri(uris[0]);
         }
     }
+    
     function processUri(uri) {
         if (typeof uri === "undefined") {
             return;
@@ -668,6 +699,7 @@ Store {
         console.log("new uri: "+tgUri)
         return tgUri
     }
+
     /**
      * @brief processTgUri function
      *

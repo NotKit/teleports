@@ -159,12 +159,16 @@ set(
     messages/content/qtdmessagedocument.cpp
     messages/content/qtdmessagelocation.cpp
     messages/content/qtdmessagephoto.cpp
+    messages/content/qtdmessagepoll.cpp
     messages/content/qtdmessagesticker.cpp
     messages/content/qtdmessagesupergroupchatcreate.cpp
     messages/content/qtdmessagetext.cpp
     messages/content/qtdmessagevideo.cpp
     messages/content/qtdmessagevideonote.cpp
     messages/content/qtdmessagevoicenote.cpp
+    messages/content/qtdpoll.cpp
+    messages/content/qtdpolloption.cpp
+    messages/content/qtdpolltype.cpp
     messages/content/qtdtextentity.cpp
     messages/content/qtdtextentitytype.cpp
     messages/content/qtdlocation.cpp
@@ -179,6 +183,7 @@ set(
     messages/qtdmessagecontent.cpp
     messages/qtdmessagecontentfactory.cpp
     messages/qtdmessageinteractioninfo.cpp
+    messages/qtdmessagelink.cpp
     messages/qtdmessagesender.cpp
     messages/qtdmessagesenderuser.cpp
     messages/qtdmessagesenderchat.cpp
@@ -208,12 +213,14 @@ set(
     messages/requests/qtdeditmessagecaptionrequest.cpp
     messages/requests/qtdeditmessagetextrequest.cpp
     messages/requests/qtdgetmessagerequest.cpp
+    messages/requests/qtdgetmessagelinkrequest.cpp
     messages/requests/qtdinputmessagecontent.cpp
     messages/requests/qtdinputmessagecontentfactory.cpp
     messages/requests/qtdsendmessagerequest.cpp
     messages/requests/qtdviewmessagesrequest.cpp
     messages/requests/qtdopenmessagecontentrequest.cpp
     messages/requests/qtdmessagesendoptions.cpp
+    messages/requests/qtdsetpollanswerrequest.cpp
     models/QmlObjectListModel.cpp
     models/QmlVariantListModel.cpp
     network/qtdnetworktype.cpp
