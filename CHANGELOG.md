@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 0.19.1
+### Bugfix
+- Hotfix for settings bug in 0.19.0
+
+
 ## 0.19
 ### Added
 - A shareable link can be created for public messages by swiping the message left and tapping the link icon
