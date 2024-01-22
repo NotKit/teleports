@@ -13,7 +13,7 @@ Store {
     Qtlabs.Settings {
         id: s
         property int theme: 2 // 0 = Suru.Light, 1 = Suru.Dark, 2 = Suru.System
-        property var uitkTheme: "Ubuntu.Components.Themes.System"
+        property var uitkTheme: "" // empty string is system theme
         // Dialog shown for U1 account needed for push notifications
         property bool onceDialog: false
         property bool indicators: false
@@ -107,6 +107,14 @@ Store {
         type: SettingsKey.fetchProxyServers
         onDispatched: {
             settings.fetchProxyServers()
+        }
+    }
+
+    // v1.19 had a bug with the initial value. This is here to stay forever I guess, unless we would know that all wrong values
+    // have been fixed, which is next to impossible. So lets make this dumb check for eternity
+    Component.onCompleted: {
+        if (s.uitkTheme === "Ubuntu.Components.Themes.System") {
+            s.uitkTheme = "";
         }
     }
 }
