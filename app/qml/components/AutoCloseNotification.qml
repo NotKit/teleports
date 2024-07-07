@@ -16,7 +16,7 @@
 
 import QtQuick 2.9
 import QtQuick.Controls.Suru 2.2
-import Lomiri.Components 1.3
+import Ubuntu.Components 1.3
 
 LomiriShape {
     id: rootItem

@@ -6,6 +6,7 @@
 #include "common/qabstracttdobject.h"
 #include "common/qtdint.h"
 #include "qtdthumbnail.h"
+#include "sticker/qtdstickerformat.h"
 #include "sticker/qtdstickertype.h"
 
 class QTdSticker : public QTdObject
@@ -15,7 +16,8 @@ class QTdSticker : public QTdObject
     Q_PROPERTY(qint32 width READ width NOTIFY stickerChanged)
     Q_PROPERTY(qint32 height READ height NOTIFY stickerChanged)
     Q_PROPERTY(QString emoji READ emoji NOTIFY stickerChanged)
-    Q_PROPERTY(QString stickerType READ qmlType NOTIFY stickerChanged)
+    Q_PROPERTY(QTdStickerType* stickerType READ qmlType NOTIFY stickerChanged)
+    Q_PROPERTY(QTdStickerFormat* stickerFormat READ qmlFormat NOTIFY stickerChanged)
     Q_PROPERTY(bool isMask READ isMask NOTIFY stickerChanged)
     // TODO: Q_PROPERTY(QTdMaskPosition maskPosition READ maskPosition NOTIFY stickerChanged)
     Q_PROPERTY(QTdThumbnail *thumbnail READ thumbnail NOTIFY stickerChanged)
@@ -32,7 +34,8 @@ public:
 
     QString emoji() const;
 
-    QString qmlType() const;
+    QTdStickerType *qmlType() const;
+    QTdStickerFormat *qmlFormat() const;
 
     bool isMask() const;
 
@@ -50,6 +53,7 @@ private:
     qint32 m_width;
     qint32 m_height;
     QString m_emoji;
+    QScopedPointer<QTdStickerFormat> m_format;
     QScopedPointer<QTdStickerType> m_type;
     bool m_isMask;
     QScopedPointer<QTdThumbnail> m_thumbnail;

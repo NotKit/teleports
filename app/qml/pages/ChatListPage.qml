@@ -159,7 +159,7 @@ Page {
                 }
                 Button {
                     text: i18n.tr("Dark")
-                    highlighted: Telegram.settingsStore.uitkTheme == "Lomiri.Components.Themes.SuruDark"
+                    highlighted: Telegram.settingsStore.uitkTheme == "Ubuntu.Components.Themes.SuruDark"
                     Layout.maximumWidth: units.gu(10)
                     onClicked: {
                         AppActions.settings.setTheme(Suru.Dark)
@@ -168,7 +168,7 @@ Page {
                 }
                 Button {
                     text: i18n.tr("Light")
-                    highlighted: Telegram.settingsStore.uitkTheme == "Lomiri.Components.Themes.Ambiance"
+                    highlighted: Telegram.settingsStore.uitkTheme == "Ubuntu.Components.Themes.Ambiance"
                     Layout.maximumWidth: units.gu(10)
                     onClicked: {
                         AppActions.settings.setTheme(Suru.Light)
@@ -242,9 +242,15 @@ Page {
                             UITK_Popups.PopupUtils.open(forwardConfirmationDialog);
                         } else if (Telegram.chats.listMode == ChatList.ImportingAttachments) {
                             userSelectedChat = chat;
-                            UITK_Popups.PopupUtils.open(importConfirmationDialog);
-                        } else
+                            AppActions.chat.sendImportData(userSelectedChat, incomingTextFromContentHub);
+                            incomingTextFromContentHub  = ''
+                        } else {
+                            if (searchText.text !== "") {
+                                searchTimer.stop();
+                                searchText.text = "";
+                            }
                             AppActions.chat.setCurrentChat(chat);
+                        }
                     }
 
                     leadingActions: UITK.ListItemActions {
@@ -518,8 +524,7 @@ Page {
                         Component {
                             id: importConfirmationDialog
                             PopupDialog {
-                                text: incomingTextFromContentHub == "" ? i18n.tr("Do you want to send the imported files to %1?").arg(userSelectedChat.title)
-                                                                    : i18n.tr("Do you want to send the imported text to %1?").arg(userSelectedChat.title)
+                                text: i18n.tr("Do you want to send the imported text to %1?").arg(userSelectedChat.title)
                                 confirmButtonColor: theme.palette.normal.focus
                                 confirmButtonText: i18n.tr("Send")
                                 onConfirmed: {
