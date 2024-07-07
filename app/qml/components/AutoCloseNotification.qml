@@ -18,7 +18,7 @@ import QtQuick 2.9
 import QtQuick.Controls.Suru 2.2
 import Ubuntu.Components 1.3
 
-LomiriShape {
+UbuntuShape {
     id: rootItem
     property alias text: label.text
     property int displayTime: 2500
@@ -29,7 +29,7 @@ LomiriShape {
         bottomMargin: units.gu(3)
     }
     color: Suru.secondaryForegroundColor
-    aspect: LomiriShape.Flat
+    aspect: UbuntuShape.Flat
     width: label.width + units.gu(1.5)
     height: label.height + units.gu(1.5)
 
