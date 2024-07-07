@@ -201,12 +201,10 @@ Page {
     }
 
     FlyingButton {
-        onClicked: {
-            AppActions.chat.jumpToMessage(Telegram.chats.currentChat.lastMessage.id)
-        }
+        onClicked: AppActions.chat.jumpToLastWithCitationStack()
         iconName: "toolkit_chevron-down_3gu"
         anchors.bottom: infoBox.enabled ? infoBox.top : msgListLayout.bottom
-        visibleState: msgList.visibleArea.yPosition < 1.0 - msgList.visibleArea.heightRatio - 0.01 && !attach_panel_object.visible
+        visibleState: (msgList.visibleArea.yPosition < 1.0 - msgList.visibleArea.heightRatio - 0.01 && !attach_panel_object.visible) || Telegram.chats.citationStack.length > 0
     }
 
     ColumnLayout {
@@ -323,19 +321,14 @@ Page {
                     if (visibleArea.yPosition > 1 - visibleArea.heightRatio - 0.05 && model.count > 10) {
                         AppActions.chat.loadNewerMessages()
                     }
-                }
-
-                onMovingChanged: {
-                    if (moving && highlightRangeMode != ListView.NoHighlightRange) {
-                        // this would smooth scrolling maybe, but must not be set when jumping to messages
-                        // highlightRangeMode = ListView.NoHighlightRange;
+                    //when reaching the bottom of messages list, clear the citation stack
+                    if ((visibleArea.yPosition === 1.0 - msgList.visibleArea.heightRatio) && model.count > 0 && (currentChat.lastMessage.id === model.get(0).id)) {
+                        AppActions.chat.clearCitationStack()
                     }
                 }
             }
         }
     }
-
-    
 
     InputInfoBox {
         id: infoBox
@@ -494,26 +487,14 @@ Page {
             onMediaReceived: {
                 importInProgress = true;
                 importFileStatus.clear();
-                for ( var i = 0; i < importedFiles.length; i++ ) {
-                    var fileName = String(importedFiles[i].url).replace('file://', '')
+                const fileNames = [];
+                const replyId = d.messageOfInterest ? d.messageOfInterest.id : 0;
+                for (let i = 0; i < importedFiles.length; i++) {
+                    const fileName = contentType == ContentHub.ContentType.Contacts ? importedFiles[i].url : String(importedFiles[i].url).replace('file://', '')
                     importFileStatus.set(fileName, false);
-                    switch(contentType) {
-                        case ContentHub.ContentType.Pictures:
-                            AppActions.chat.sendPhoto(fileName, "");
-                        break;
-                        case ContentHub.ContentType.Videos:
-                            AppActions.chat.sendVideo(fileName, "");
-                        break;
-                        case ContentHub.ContentType.Music:
-                            AppActions.chat.sendAudio(fileName, "");
-                        break;
-                        case ContentHub.ContentType.Contacts:
-                            AppActions.chat.sendContact(importedFiles[i].url);
-                        break;
-                        default:
-                            AppActions.chat.sendDocument(fileName, "");
-                    }
+                    fileNames[i] = fileName;
                 }
+                UITK_Popups.PopupUtils.open("qrc:/components/SendMediaDialog.qml", input, {mediaType: contentType, fileNames: fileNames, incomingText: '', replyId: replyId})
             }
         }
 
@@ -600,7 +581,7 @@ Page {
                     }
 
                     text = "";
-                    d.chatState = ChatState.Default;
+                    AppActions.chat.clearReply();
                 }
                 function sendIfEnter(event) {
                     if (event.modifiers & Qt.ShiftModifier) {
@@ -736,7 +717,7 @@ Page {
                                 AppActions.chat.stopVoiceNote()
                                 voiceNoteItem.recording = false
                                 pressEffect.start()
-                                AppActions.chat.sendVoiceNote(voiceNoteItem.filename.replace('file://', ''))
+                                AppActions.chat.sendVoiceNote(voiceNoteItem.filename.replace('file://', ''), 0);
                             }
                         }
                         onCanceled: {
@@ -987,11 +968,13 @@ Page {
             }
         }
 
-    }
-
-    onCurrentMessageIndexChanged: {
-        msgList.currentIndex = currentMessageIndex
-        msgList.positionViewAtIndex(currentMessageIndex, ListView.Center);
+        Filter {
+            type: ChatKey.clearReply
+            onDispatched: {
+                d.chatState = ChatState.Default;
+                d.messageOfInterest = null;
+            }
+        }
     }
 
     Connections {
@@ -1009,6 +992,15 @@ Page {
             const messageLink = UITK.Clipboard.newData();
             UITK.Clipboard.push(link);
             AppActions.view.showAutoCloseNotification(i18n.tr("Copied message link to clipboard!"));
+        }
+    }
+
+    Connections {
+        target: currentChat
+
+        onCurrentMessageIndexChanged: {
+            msgList.currentIndex = currentChat.currentMessageIndex
+            msgList.positionViewAtIndex(currentChat.currentMessageIndex, ListView.Center);
         }
     }
 }

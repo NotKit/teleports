@@ -15,11 +15,15 @@ KeyTable {
     property string showSendMessageWithOptions
     property string sendMessageWithOptions
     property string sendPhoto
+    property string sendPhotoAlbum
     property string sendVideo
+    property string sendVideoAlbum
     property string sendAudio
+    property string sendAudioAlbum
     property string sendContact
     property string sendContactParsed
     property string sendDocument
+    property string sendDocumentAlbum
     property string sendSticker
     property string requestLocation
     property string sendLocation
@@ -35,6 +39,7 @@ KeyTable {
     property string sendEditMessageText
     property string sendEditMessageCaption
     property string requestReplyToMessage
+    property string clearReply
     property string sendReplyToMessage
     property string showStickerPack
     property string forwardMessage
@@ -45,6 +50,9 @@ KeyTable {
     property string viewGroupInfo
     property string setCurrentChatById
     property string setCurrentChatByUsername
+    property string clearCitationStack
+    property string pushCitationStack
+    property string jumpToLastWithCitationStack
     property string jumpToMessage
     property string setChatDraftMessage
     property string muteChat

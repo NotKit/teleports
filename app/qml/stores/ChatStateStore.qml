@@ -3,6 +3,7 @@ import QuickFlux 1.1
 import QTelegram 1.0
 import Ubuntu.Content 1.3 as ContentHub
 import Ubuntu.Components 1.3 as UITK
+import Ubuntu.Components.Popups 1.3 as UITK_Popups
 import "../actions"
 
 Store {
@@ -23,6 +24,7 @@ Store {
     property alias forwardChatId: chatList.forwardedFromChat
     property bool uriHaveBeenProcessed: false
     property bool chatFilterBarVisible: false
+    property var citationStack: []
 
     ChatList {
         id: chatList
@@ -35,7 +37,7 @@ Store {
         }
         onPositionInfoReceived: {
             AppActions.chat.stopWaitLocation();
-            AppActions.chat.sendLocation(latitude, longitude, 0);
+            AppActions.chat.sendLocation(latitude, longitude, 0, 0);
         }
         onPositionInfoTimeout: {
             AppActions.chat.stopWaitLocation();
@@ -171,6 +173,7 @@ Store {
         type: ChatKey.closeCurrentChat
         onDispatched: {
             if (chatList.currentChat && chatList.currentChat.isOpen) {
+                citationStack = []
                 chatList.currentChat.closeChat()
             } else
                 console.log("No chat open, ignoring close request")
@@ -213,10 +216,40 @@ Store {
             }
         }
     }
+
+    Filter {
+        type: ChatKey.clearCitationStack
+        onDispatched: {
+            citationStack = []
+        }
+    }
+
+    Filter {
+        type: ChatKey.pushCitationStack
+        onDispatched: {
+            if (Telegram.settingsStore.citationStackEnabled && (citationStack.length == 0 || citationStack[citationStack.length - 1] !== message.messageId)) {
+                citationStack.push(message.messageId)
+            }
+        }
+    }
+
+    Filter {
+        type: ChatKey.jumpToLastWithCitationStack
+        onDispatched: {
+            let messageToJumpTo = currentChat.lastMessage.id;
+            let highlight = false;
+            if (Telegram.settingsStore.citationStackEnabled && citationStack.length > 0) {
+                messageToJumpTo = citationStack.pop();
+                highlight = true;
+            }
+            AppActions.chat.jumpToMessage(messageToJumpTo, highlight);
+        }
+    }
+
     Filter {
         type: ChatKey.jumpToMessage
         onDispatched: {
-            messageList.jumpToMessage(message.id)
+            messageList.jumpToMessage(message.id, message.isToBeHighlighted);
         }
     }
 
@@ -312,35 +345,11 @@ Store {
         onDispatched: {
             chatList.listMode = ChatList.Idle;
             AppActions.chat.setCurrentChat(message.chat);
-            if (message.text.length > 0 && importedFiles.length > 1 || importedFileType === ContentHub.ContentType.Contacts) {
-                AppActions.chat.sendMessage(message.text);
-                message.text = "";
-            }
+            const fileNames = [];
             for (let i = 0; i < importedFiles.length; i++) {
-                const fileName = String(importedFiles[i]).replace('file://', '');
-                switch(importedFileType) {
-                    case ContentHub.ContentType.Pictures:
-                        AppActions.chat.sendPhoto(fileName, message.text);
-                        break;
-                    case ContentHub.ContentType.Videos:
-                        AppActions.chat.sendVideo(fileName, message.text);
-                        break;
-                    case ContentHub.ContentType.Music:
-                        AppActions.chat.sendAudio(fileName, message.text);
-                        break;
-                    case ContentHub.ContentType.Contacts:
-                        AppActions.chat.sendContact(importedFiles[i]);
-                        break;
-                    case ContentHub.ContentType.Text:
-                        AppActions.chat.sendMessage(message.text);
-                        break;
-                    case ContentHub.ContentType.Links:
-                        AppActions.chat.sendMessage(message.text);
-                        break;
-                    default:
-                        AppActions.chat.sendDocument(fileName, message.text);
-                }
+                fileNames[i] = importedFileType == ContentHub.ContentType.Contacts ? importedFiles[i] : String(importedFiles[i]).replace('file://', '');
             }
+            UITK_Popups.PopupUtils.open("qrc:/components/SendMediaDialog.qml", null, {mediaType: importedFileType, fileNames: fileNames, incomingText: message.text})
             importedFiles = [];
             importedFileType = "";
         }
@@ -350,7 +359,14 @@ Store {
         type: ChatKey.sendPhoto
         onDispatched: {
             console.log("Send photo %1".arg(message.url));
-            messageList.sendPhoto(message.url, message.text, 0);
+            messageList.sendPhoto(message.url, message.text, message.replyId);
+        }
+    }
+
+    Filter {
+        type: ChatKey.sendPhotoAlbum
+        onDispatched: {
+            messageList.sendPhotoAlbum(message.urls, message.captionText, message.replyId);
         }
     }
 
@@ -358,28 +374,51 @@ Store {
         type: ChatKey.sendAudio
         onDispatched: {
             console.log("Send audio %1".arg(message.url));
-            messageList.sendAudio(message.url, message.text, 0);
+            messageList.sendAudio(message.url, message.text, message.replyId);
         }
     }
+
+    Filter {
+        type: ChatKey.sendAudioAlbum
+        onDispatched: {
+            messageList.sendAudioAlbum(message.urls, message.captionText, message.replyId);
+        }
+    }
+
     Filter {
         type: ChatKey.sendVideo
         onDispatched: {
             console.log("Send video %1".arg(message.url));
-            messageList.sendVideo(message.url, message.text, 0);
+            messageList.sendVideo(message.url, message.text, message.replyId);
         }
     }
+
+    Filter {
+        type: ChatKey.sendVideoAlbum
+        onDispatched: {
+            messageList.sendVideoAlbum(message.urls, message.captionText, message.replyId);
+        }
+    }
+
     Filter {
         type: ChatKey.sendContactParsed
         onDispatched: {
             console.log("Send contact %1 %2 %3".arg(message.firstName).arg(message.lastName).arg(message.phone));
-            messageList.sendContact(message.firstName, message.lastName, message.phone, 0);
+            messageList.sendContact(message.firstName, message.lastName, message.phone, message.replyId);
         }
     }
     Filter {
         type: ChatKey.sendDocument
         onDispatched: {
             console.log("Send document %1".arg(message.url));
-            messageList.sendDocument(message.url, message.text, 0);
+            messageList.sendDocument(message.url, message.text, message.replyId);
+        }
+    }
+
+    Filter {
+        type: ChatKey.sendDocumentAlbum
+        onDispatched: {
+            messageList.sendDocumentAlbum(message.urls, message.captionText, message.replyId);
         }
     }
 
@@ -394,7 +433,7 @@ Store {
     Filter {
         type: ChatKey.sendLocation
         onDispatched: {
-            messageList.sendLocation(message.latitude, message.longitude, message.livePeriod);
+            messageList.sendLocation(message.latitude, message.longitude, message.livePeriod, message.replyId);
         }
     }
 
@@ -700,13 +739,22 @@ Store {
         return tgUri
     }
 
+    function parseQueryParams(params) {
+        const list = params.split('&');
+        return list.reduce((ret, param) => {
+            const [ key, value ] = param.split('=');
+            ret[key] = value;
+            return ret;
+        }, {});
+    }
+
     /**
      * @brief processTgUri function
      *
      * User opened a deep link to a chat or something
      */
     function processTgUri(uri) {
-        var command
+        let command
         if (uri.startsWith("tg://")) {
             command = uri.substr(5)
         } else if (uri.startsWith("tg:")) {
@@ -715,16 +763,17 @@ Store {
             return
         }
         command = command.split("?")
+        const args = command.length > 1 ? parseQueryParams(command[1]) : {}
         switch (command[0]) {
         case "resolve":
             // tg://resolve?domain=<username>
-            var args = command[1].split("&")
-            for (var i = 0; i < args.length; i++) {
-                var param = args[i].split("=")[0]
-                var value = args[i].split("=")[1]
+            const resolveArgs = command[1].split("&")
+            for (let i = 0; i < resolveArgs.length; i++) {
+                const param = resolveArgs[i].split("=")[0]
+                const value = resolveArgs[i].split("=")[1]
                 switch(param) {
                 case "domain":
-                    var chatId = chatList.chatIdByUsername(value)
+                    const chatId = chatList.chatIdByUsername(value)
                     if (currentChat && currentChat.isOpen && currentChat.rawId !== chatId) {
                         AppActions.view.popFromStack()
                         AppActions.chat.setCurrentChatById(chatId)
@@ -740,9 +789,54 @@ Store {
             break
         case "join":
             // tg://join?invite=XXXXXXXXXX
-            var args = command[1].split("&")
-            var inviteId = args[0].split("=")[1]
+            const inviteId = args.invite
             AppActions.chat.checkChatInviteLink(inviteId)
+            break
+        case "proxy":
+            // tg://proxy?server=<server link>&port=<port>&secret=<secret> for MTProto proxies
+            // tg://proxy?proxy=<http proxy link>&port=<port>&user=<username>&pass=<password> for HTTP proxies
+
+            const isHttp = args.server === undefined
+
+            const mtprotoProxy = {}
+            mtprotoProxy.id = -1
+
+            mtprotoProxy.server = isHttp ? args.proxy : args.server
+
+            mtprotoProxy.port = args.port
+            mtprotoProxy.type = {}
+            mtprotoProxy.type.type = isHttp ? 0 : 1 // 0 is HTTP, 1 is MTProto, 2 is SOCKS5
+
+            if (!isHttp) {
+                mtprotoProxy.type.secret = args.secret
+            }
+
+            if (isHttp) {
+                mtprotoProxy.type.username = args.user
+                mtprotoProxy.type.password = args.pass
+            }
+
+            AppActions.view.pushToStack("qrc:/pages/settings/AddOrEditProxyPage.qml", {proxy: mtprotoProxy})
+            break
+        case "socks":
+            // tg://socks?server=<server link>&port=<port> for SOCKS5 proxies
+
+            const socksProxy = {}
+            socksProxy.id = -1
+            socksProxy.server = args.server
+            socksProxy.port = args.port
+            socksProxy.type = {}
+            socksProxy.type.type = 2
+            
+            if (args.user.length > 0) {
+                socksProxy.type.username = args.user
+            }
+
+            if (args.pass.length > 0) {
+                socksProxy.type.password = args.pass
+            }
+
+            AppActions.view.pushToStack("qrc:/pages/settings/AddOrEditProxyPage.qml", {proxy: socksProxy})
             break
         default:
             console.log("Unhandled command: " + command)

@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.0.0)
 
 #set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
-find_package(Td 1.8.2 REQUIRED)
+find_package(Td 1.8.11 REQUIRED)
 find_package(Qt5Core REQUIRED)
 find_package(Qt5Qml REQUIRED)
 find_package(Qt5Quick REQUIRED)
@@ -22,7 +22,6 @@ set(QTDLIB "QTdlib")
 set(
     SRC
     # todo
-    # messages/content/qtdmessagecontactregistered.cpp
     # messages/content/qtdmessageexpiredphoto.cpp
     # messages/content/qtdmessageexpiredvideo.cpp
     # messages/content/qtdmessagegame.cpp
@@ -138,6 +137,7 @@ set(
     files/qtdthumbnail.cpp
     files/qtdminithumbnail.cpp
     files/sticker/qtdstickertype.cpp
+    files/sticker/qtdstickerformat.cpp
     messages/content/qtdformattedtext.cpp
     messages/content/qtdmessageanimation.cpp
     messages/content/qtdmessageunreadlabel.cpp
@@ -150,7 +150,7 @@ set(
     messages/content/qtdmessagechatdeletemember.cpp
     messages/content/qtdmessagechatdeletephoto.cpp
     messages/content/qtdmessagechatjoinbylink.cpp
-    messages/content/qtdmessagechatsetttl.cpp
+    messages/content/qtdmessagechatsetmessageautodeletetime.cpp
     messages/content/qtdmessagechatupgradefrom.cpp
     messages/content/qtdmessagechatupgradeto.cpp
     messages/content/qtdmessagecustomserviceaction.cpp
@@ -215,12 +215,14 @@ set(
     messages/requests/qtdgetmessagerequest.cpp
     messages/requests/qtdgetmessagelinkrequest.cpp
     messages/requests/qtdinputmessagecontent.cpp
+    messages/requests/qtdinputmessagecontentattachmentcaption.cpp
     messages/requests/qtdinputmessagecontentfactory.cpp
     messages/requests/qtdsendmessagerequest.cpp
     messages/requests/qtdviewmessagesrequest.cpp
     messages/requests/qtdopenmessagecontentrequest.cpp
     messages/requests/qtdmessagesendoptions.cpp
     messages/requests/qtdsetpollanswerrequest.cpp
+    messages/requests/qtdsendmessagealbumrequest.cpp
     models/QmlObjectListModel.cpp
     models/QmlVariantListModel.cpp
     network/qtdnetworktype.cpp
@@ -247,6 +249,7 @@ set(
     user/qtduser.cpp
     user/qtdcontact.cpp
     user/qtduserfullinfo.cpp
+    user/qtdusernames.cpp
     user/qtdusers.cpp
     user/qtduserstatus.cpp
     user/qtduserstatusfactory.cpp

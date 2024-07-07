@@ -18,15 +18,19 @@ ActionCreator {
     signal sendMessage(string text);
     signal showSendMessageWithOptions(string text, string replyId);
     signal sendMessageWithOptions(string text, bool disableNotification, int sendDate, string replyId);
-    signal sendPhoto(string url, string text);
-    signal sendVideo(string url, string text);
-    signal sendAudio(string url, string text);
-    signal sendContact(string url);
-    signal sendContactParsed(string firstName, string lastName, string phone);
-    signal sendDocument(string url, string text);
+    signal sendPhoto(string url, string text, string replyId);
+    signal sendPhotoAlbum(var urls, string captionText, string replyId);
+    signal sendVideo(string url, string text, string replyId);
+    signal sendVideoAlbum(var urls, string captionText, string replyId);
+    signal sendAudio(string url, string text, string replyId);
+    signal sendAudioAlbum(var urls, string captionText, string replyId);
+    signal sendContact(string url, string replyId);
+    signal sendContactParsed(string firstName, string lastName, string phone, string replyId);
+    signal sendDocument(string url, string text, string replyId);
+    signal sendDocumentAlbum(var urls, string captionText, string replyId);
     signal sendSticker(var sticker, string replyId);
-    signal sendVoiceNote(string filename);
-    signal sendLocation(double latitude, double longitude, int livePeriod);
+    signal sendVoiceNote(string filename, string replyId);
+    signal sendLocation(double latitude, double longitude, int livePeriod, string replyId);
     signal requestLocation();
     signal cancelLocation();
     signal stopWaitLocation();
@@ -45,6 +49,7 @@ ActionCreator {
     signal sendEditMessageText(string id, string text)
     signal sendEditMessageCaption(string id, string text)
     signal requestReplyToMessage(var message)
+    signal clearReply()
     signal sendReplyToMessage(string id, string text)
     signal showStickerPack(string stickerId)
     signal setChatDraftMessage(string draftText, string replyToMessageId)
@@ -62,8 +67,11 @@ ActionCreator {
     signal openMessageContent(string chatId, string messageId)
     signal setTTL(var chat)
     signal sendSetTTL(string id, int ttl)
-    signal jumpToMessage(string id)
     signal setPollAnswer(string chatId, string messageId, var optionIds)
+    signal clearCitationStack()
+    signal pushCitationStack(string messageId)
+    signal jumpToLastWithCitationStack()
+    signal jumpToMessage(string id, bool isToBeHighlighted)
 
     signal removeChatActionBar()
     signal reportChat(string id, var reason, string text)
