@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: teleports.ubports\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-26 10:36+0000\n"
-"PO-Revision-Date: 2026-12-25 13:07+0000\n"
+"PO-Revision-Date: 2026-12-28 12:21+0000\n"
 "Last-Translator: Alagirisamy Rengaraj "
 "<ahalyachinnasamy1967@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/ubports/teleports/"
@@ -658,8 +658,8 @@ msgstr "தேடல்..."
 #: ../app/qml/pages/MessageListPage.qml:186
 msgid ", %1 online"
 msgid_plural ", %1 online"
-msgstr[0] ", %1 நிகழ்நிலை"
-msgstr[1] ", %1 நிகழ்நிலை"
+msgstr[0] ", %1 இணைப்பில்"
+msgstr[1] ", %1 இணைப்பில்"
 
 #: ../app/qml/pages/MessageListPage.qml:260
 msgid "Telegram"
@@ -1360,7 +1360,7 @@ msgstr "தேதி மாதம்"
 
 #: ../libs/qtdlib/messages/content/qtdmessagelocation.cpp:20
 msgid "Location"
-msgstr "இடம்"
+msgstr "இருப்பிடம்"
 
 #: ../libs/qtdlib/messages/content/qtdmessagephoto.cpp:28
 msgid "Photo"
@@ -1428,7 +1428,7 @@ msgstr "கடைசியாக பார்த்தது "
 
 #: ../libs/qtdlib/user/qtduserstatus.cpp:55
 msgid "dd.MM.yy hh:mm"
-msgstr "dd.MM.yy hh:mm (தேதி.மாதம்.ஆண்டு மணி:நிமிடம்)"
+msgstr "தேதி.மாதம்.ஆண்டு மணி:நிமிடம்"
 
 #: ../libs/qtdlib/user/qtduserstatus.cpp:96
 msgid "Seen recently"
