@@ -8,8 +8,6 @@ GITLAB=https://gitlab.com/ubports/development/apps/teleports.git
 git init -q --bare mirror.git
 cd mirror.git
 git fetch -q "$GITLAB" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
-# Never let an upstream branch replace the one holding the workflows.
-git update-ref -d refs/heads/github-ci
 
 old=$(git ls-remote "$GH_REMOTE")
 old_sha() { awk -v r="$1" '$2 == r { print $1 }' <<<"$old"; }
@@ -38,7 +36,7 @@ for ref in refs/heads/main $(git for-each-ref --format='%(refname)' refs/tags); 
     targets+=$(target "$(basename "$ref")" "$(git rev-parse "$ref^{commit}")")
 done
 
-git push -q "$GH_REMOTE" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' >&2
+git push -q "$GH_REMOTE" +refs/heads/main:refs/heads/main '+refs/tags/*:refs/tags/*' >&2
 
 # A release tag usually points at main, build that commit once.
 jq -sc 'unique_by(.sha)' <<<"$targets"
