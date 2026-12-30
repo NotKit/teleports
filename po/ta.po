@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: teleports.ubports\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-26 10:36+0000\n"
-"PO-Revision-Date: 2026-12-30 05:38+0000\n"
+"PO-Revision-Date: 2026-12-31 03:13+0000\n"
 "Last-Translator: Alagirisamy Rengaraj "
 "<ahalyachinnasamy1967@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/ubports/teleports/"
@@ -30,7 +30,7 @@ msgstr "அரட்டையைக் கையாளவும்"
 
 #: ../app/qml/components/BlockChatDialog.qml:27
 msgid "Block chat"
-msgstr "அரட்டையைத் தடு"
+msgstr "அரட்டையைத் தடுக்கவும்"
 
 #: ../app/qml/components/BlockChatDialog.qml:47
 msgid "Report chat"
@@ -77,12 +77,12 @@ msgstr "செய்தி உங்களுக்காக மட்டும�
 #: ../app/qml/pages/SettingsPage.qml:193 ../app/qml/pages/UserListPage.qml:121
 #: ../app/qml/pages/UserListPage.qml:215
 msgid "Delete"
-msgstr "நீக்கு"
+msgstr "நீக்கவும்"
 
 #: ../app/qml/components/DeleteDialog.qml:29
 #: ../app/qml/middleware/ChatMiddleware.qml:109
 msgid "Delete for all users"
-msgstr "அனைத்து பயனர்களுக்கும் நீக்கு"
+msgstr "அனைத்து பயனர்களுக்கும் நீக்கவும்"
 
 #: ../app/qml/components/GroupPreviewDialog.qml:35
 #: ../app/qml/pages/MessageListPage.qml:184
@@ -165,7 +165,7 @@ msgstr "குறிப்பிட்ட தேதி மற்றும் ந
 
 #: ../app/qml/components/SendMessageOptionsDialog.qml:82
 msgid "Wait until the receiver goes online"
-msgstr "பெறுபவர் நிகழ்நிலைக்கு வரும்வரை காத்திருக்கவும்"
+msgstr "பெறுபவர் இணைப்புநிலைக்கு வரும்வரை காத்திருக்கவும்"
 
 #: ../app/qml/components/SetTTLDialog.qml:17
 msgid "Self-destruct timer for messages in this chat:"
@@ -417,7 +417,7 @@ msgstr "குழுவில் சேரவும்"
 
 #: ../app/qml/middleware/ErrorsMiddleware.qml:19
 msgid "Close"
-msgstr "மூடு"
+msgstr "மூடவும்"
 
 #: ../app/qml/middleware/SettingsMiddleware.qml:17
 msgid "Are you sure you want to delete this proxy server?"
@@ -591,13 +591,13 @@ msgstr "இணைக்கிறது"
 #: ../app/qml/pages/ConnectivityPage.qml:24
 #: ../app/qml/pages/ConnectivityPage.qml:26
 msgid "Offline"
-msgstr "அணைப்பில்"
+msgstr "அணைப்புநிலை"
 
 #: ../app/qml/pages/ConnectivityPage.qml:24
 #: ../app/qml/pages/ConnectivityPage.qml:30
 #: ../libs/qtdlib/user/qtduserstatus.cpp:78
 msgid "Online"
-msgstr "இணைப்பில்"
+msgstr "இணைப்புநிலை"
 
 #: ../app/qml/pages/ConnectivityPage.qml:27
 msgid "Connecting To Proxy"
@@ -658,8 +658,8 @@ msgstr "தேடல்..."
 #: ../app/qml/pages/MessageListPage.qml:186
 msgid ", %1 online"
 msgid_plural ", %1 online"
-msgstr[0] ", %1 இணைப்பில்"
-msgstr[1] ", %1 இணைப்புகளில்"
+msgstr[0] ", %1 இணைப்புநிலை"
+msgstr[1] ", %1 இணைப்புநிலைகள்"
 
 #: ../app/qml/pages/MessageListPage.qml:260
 msgid "Telegram"
@@ -1428,7 +1428,7 @@ msgstr "கடைசியாக பார்த்தது "
 
 #: ../libs/qtdlib/user/qtduserstatus.cpp:55
 msgid "dd.MM.yy hh:mm"
-msgstr "தேதி.மாதம்.ஆண்டு மணி:நிமிடம்"
+msgstr "dd.MM.yy hh:mm (தேதி.மாதம்.ஆண்டு மணி:நிமிடம்)"
 
 #: ../libs/qtdlib/user/qtduserstatus.cpp:96
 msgid "Seen recently"
