@@ -97,6 +97,12 @@ jobs:
           path: build/${{ steps.prepare.outputs.triplet }}/tdlib/install
           key: ${{ steps.prepare.outputs.key }}
 
+      # The tdlib build runs a generator compiled for the target.
+      - uses: docker/setup-qemu-action@v4
+        if: matrix.arch != 'amd64'
+        with:
+          platforms: arm64,arm
+
       - name: Build tdlib
         if: steps.tdlib.outputs.cache-hit != 'true'
         run: |
