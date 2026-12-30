@@ -79,12 +79,16 @@ jobs:
             echo "key=tdlib-$ARCH-$ut-$clickable-$(git rev-parse HEAD:libs/vendor/tdlib)-${{ hashFiles('clickable.yaml') }}"
           } >> "$GITHUB_OUTPUT"
 
+          # The container is root and would refuse the checkout, which breaks the
+          # app version. Its git is too old for GIT_CONFIG_COUNT.
+          git config --file "$RUNNER_TEMP/gitconfig" safe.directory '*'
+
           cat > "$RUNNER_TEMP/clickable" <<EOF
           #!/bin/bash
           # Usage: clickable IMAGE_ARCH ARGS...
           arch=\$1; shift
           exec docker run --rm -v "$PWD:$PWD" -w "$PWD" \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            -v "$RUNNER_TEMP/gitconfig:/etc/gitconfig:ro" \
             -e CLICKABLE_DEBUG_BUILD -e CLICKABLE_ENV_TDLIB_DEBUG \
             "clickable/ci-$ut-\$arch:$clickable" clickable "\$@"
           EOF
@@ -130,6 +134,12 @@ jobs:
             export CLICKABLE_DEBUG_BUILD=1 CLICKABLE_ENV_TDLIB_DEBUG=1
           fi
           "$RUNNER_TEMP/clickable" "$ARCH" build --clean
+
+      - name: Check app version
+        run: |
+          tag=$(git describe --tags --abbrev=0)
+          ls build/*/app/*.click
+          compgen -G "build/*/app/*_${tag#v}[._]*.click"
 
       - uses: actions/upload-artifact@v7
         with:
