@@ -1,0 +1,133 @@
+name: Build
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        default: main
+      mr:
+        description: GitLab merge request number (overrides the ref)
+      debug:
+        description: Debug build of the app
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: sync
+    outputs:
+      targets: ${{ steps.sync.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: sync
+        env:
+          GH_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          REF: ${{ inputs.ref }}
+          MR: ${{ inputs.mr }}
+        run: |
+          targets=$(.github/scripts/sync.sh)
+          echo "$targets"
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: sync
+    if: needs.sync.outputs.targets != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.sync.outputs.targets) }}
+        arch: [armhf, arm64, amd64]
+    name: ${{ matrix.target.name }} (${{ matrix.arch }})
+    env:
+      ARCH: ${{ matrix.arch }}
+      DEBUG: ${{ inputs.debug && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.target.sha }}
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare
+        id: prepare
+        run: |
+          # Versions come from .gitlab-ci.yml, so both CIs build the same way.
+          var() { sed -nE "s/^  $1: *\"?([0-9a-z.]+)\"?\$/\1/p" .gitlab-ci.yml; }
+          ut=$(var UT_VERSION) clickable=$(var CLICKABLE_VERSION)
+          [[ -n $ut && -n $clickable ]]
+          case $ARCH in
+            armhf) triplet=arm-linux-gnueabihf ;;
+            arm64) triplet=aarch64-linux-gnu ;;
+            amd64) triplet=x86_64-linux-gnu ;;
+          esac
+          {
+            echo "triplet=$triplet"
+            echo "key=tdlib-$ARCH-$ut-$clickable-$(git rev-parse HEAD:libs/vendor/tdlib)-${{ hashFiles('clickable.yaml') }}"
+          } >> "$GITHUB_OUTPUT"
+
+          cat > "$RUNNER_TEMP/clickable" <<EOF
+          #!/bin/bash
+          # Usage: clickable IMAGE_ARCH ARGS...
+          arch=\$1; shift
+          exec docker run --rm -v "$PWD:$PWD" -w "$PWD" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            -e CLICKABLE_DEBUG_BUILD -e CLICKABLE_ENV_TDLIB_DEBUG \
+            "clickable/ci-$ut-\$arch:$clickable" clickable "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/clickable"
+
+      - name: Restore tdlib
+        id: tdlib
+        uses: actions/cache/restore@v6
+        with:
+          path: build/${{ steps.prepare.outputs.triplet }}/tdlib/install
+          key: ${{ steps.prepare.outputs.key }}
+
+      - name: Build tdlib
+        if: steps.tdlib.outputs.cache-hit != 'true'
+        run: |
+          # Code generation runs on the build machine, so it needs the amd64 image.
+          "$RUNNER_TEMP/clickable" amd64 build --libs tdlib-prepare
+          "$RUNNER_TEMP/clickable" "$ARCH" build --libs tdlib
+
+      # Merge requests may use the cache but not fill it for main.
+      - name: Save tdlib
+        if: steps.tdlib.outputs.cache-hit != 'true' && !inputs.mr
+        uses: actions/cache/save@v6
+        with:
+          path: build/${{ steps.prepare.outputs.triplet }}/tdlib/install
+          key: ${{ steps.prepare.outputs.key }}
+
+      - name: Build other libraries
+        run: |
+          for lib in rlottie rlottie-qml quickflux; do
+            "$RUNNER_TEMP/clickable" "$ARCH" build --libs "$lib"
+          done
+
+      - name: Build app
+        run: |
+          if [[ -n $DEBUG ]]; then
+            export CLICKABLE_DEBUG_BUILD=1 CLICKABLE_ENV_TDLIB_DEBUG=1
+          fi
+          "$RUNNER_TEMP/clickable" "$ARCH" build --clean
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: teleports-${{ matrix.target.name }}-${{ matrix.arch }}${{ inputs.debug && '-debug' || '' }}
+          path: build/${{ steps.prepare.outputs.triplet }}/app/*.click
+          if-no-files-found: error
+          retention-days: 30
