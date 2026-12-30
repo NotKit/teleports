@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: teleports.ubports\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-26 10:36+0000\n"
-"PO-Revision-Date: 2026-12-28 12:21+0000\n"
+"PO-Revision-Date: 2026-12-30 05:38+0000\n"
 "Last-Translator: Alagirisamy Rengaraj "
 "<ahalyachinnasamy1967@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/ubports/teleports/"
@@ -47,7 +47,7 @@ msgstr "ஒரு நாட்டைத் தேர்வுசெய்க"
 
 #: ../app/qml/components/CountryPicker.qml:38
 msgid "Search country name..."
-msgstr "நாட்டின் பெயரைத் தேடுங்கள் ..."
+msgstr "நாட்டின் பெயரைத் தேடவும் ..."
 
 #: ../app/qml/components/DeleteDialog.qml:11
 msgid "Delete Message"
@@ -591,13 +591,13 @@ msgstr "இணைக்கிறது"
 #: ../app/qml/pages/ConnectivityPage.qml:24
 #: ../app/qml/pages/ConnectivityPage.qml:26
 msgid "Offline"
-msgstr "அகல்நிலை"
+msgstr "அணைப்பில்"
 
 #: ../app/qml/pages/ConnectivityPage.qml:24
 #: ../app/qml/pages/ConnectivityPage.qml:30
 #: ../libs/qtdlib/user/qtduserstatus.cpp:78
 msgid "Online"
-msgstr "நிகழ்நிலை"
+msgstr "இணைப்பில்"
 
 #: ../app/qml/pages/ConnectivityPage.qml:27
 msgid "Connecting To Proxy"
@@ -659,7 +659,7 @@ msgstr "தேடல்..."
 msgid ", %1 online"
 msgid_plural ", %1 online"
 msgstr[0] ", %1 இணைப்பில்"
-msgstr[1] ", %1 இணைப்பில்"
+msgstr[1] ", %1 இணைப்புகளில்"
 
 #: ../app/qml/pages/MessageListPage.qml:260
 msgid "Telegram"
@@ -968,7 +968,7 @@ msgstr "கமுக்கம்:"
 
 #: ../app/qml/pages/settings/AddOrEditProxyPage.qml:117
 msgid "HTTP only:"
-msgstr "மீபநெ(Http )மட்டும்:"
+msgstr "மீபநெ(HTTP )மட்டும்:"
 
 #: ../app/qml/stores/AuthStateStore.qml:53
 msgid ""
@@ -1346,17 +1346,17 @@ msgstr "நேற்று"
 #. TRANSLATORS: String in date separator label. For messages within a week: full weekday name
 #: ../libs/qtdlib/messages/content/qtdmessagedate.cpp:24
 msgid "dddd"
-msgstr "கிழமை (ஞாயிறு,திங்கள்,செவ்வாய்,புதன்,வியாழன்,வெள்ளி,சனி)"
+msgstr "dddd(கிழமை)"
 
 #. TRANSLATORS: String in date separator label. For messages of pas years: date number, month name and year
 #: ../libs/qtdlib/messages/content/qtdmessagedate.cpp:27
 msgid "dd MMMM yyyy"
-msgstr "தேதி மாதம் ஆண்டு"
+msgstr "dd MMMM yyyy(தேதி மாதம் ஆண்டு)"
 
 #. TRANSLATORS: String in date separator label. For messages older that a week but within the current year: date number and month name
 #: ../libs/qtdlib/messages/content/qtdmessagedate.cpp:30
 msgid "dd MMMM"
-msgstr "தேதி மாதம்"
+msgstr "dd MMMM(தேதி மாதம்)"
 
 #: ../libs/qtdlib/messages/content/qtdmessagelocation.cpp:20
 msgid "Location"
@@ -1404,7 +1404,7 @@ msgstr "தெரியாத தோற்றுவாய்"
 
 #: ../libs/qtdlib/messages/qtdmessagecontentfactory.cpp:134
 msgid "Unimplemented:"
-msgstr "நடைமுறைப்படுத்தாதது:"
+msgstr "செயல்படுத்தப்படாதது:"
 
 #: ../libs/qtdlib/messages/qtdmessagelistmodel.cpp:262
 msgid "Unread Messages"
